@@ -3,13 +3,14 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.keys import Keys
 import time, logging
 from secrets_config import secrets
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 options = Options()
-options.add_argument('--headless=new')
+#options.add_argument('--headless=new')
 options.add_argument("--no-sandbox")   
 options.add_argument("--disable-dev-shm-usage")
 driver = webdriver.Chrome(options=options)
@@ -64,7 +65,7 @@ def work():
                 try:
                     oppgave = WebDriverWait(driver, 3).until(EC.element_to_be_clickable((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
                 except:
-                    driver.get('https://skolenmin.cdu.no/komponent/multiplikasjon-6a85583e4939621a37bd6c8c?&_=hostduell-6a8467758a5d4d1392dc6936')
+                    driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212')
                     continue
         oppgave = get_text(oppgave)
         if oppgave is None or len(oppgave.split()) != 5:
@@ -110,11 +111,12 @@ try:
         enter_box = WebDriverWait(driver, 6).until(EC.visibility_of_element_located((By.ID, 'org_selector_filter')))
         enter_box.send_keys('Eigersund municipality')
         driver.save_screenshot("images/viewport.png")
-
-        eigersund_kommunne = WebDriverWait(driver, 5).until(EC.element_to_be_clickable((By.XPATH, "/html/body/div/article/section[2]/form[1]/div[1]/ul/li[750]")))
-        eigersund_kommunne.click()
-        sumbit = WebDriverWait(driver, 5).until(EC.element_to_be_clickable((By.ID, 'selectorg_button')))
-        sumbit.click()
+        print("hi")
+        enter_box.send_keys(Keys.ENTER, Keys.ENTER, Keys.ENTER, Keys.ENTER)
+        #eigersund_kommunne = WebDriverWait(driver, 5).until(EC.element_to_be_clickable((By.XPATH, "/html/body/div/article/section[2]/form[1]/div[1]/ul/li[751]")))
+        print("hi")
+        #sumbit = WebDriverWait(driver, 5).until(EC.element_to_be_clickable((By.ID, 'selectorg_button')))
+        #sumbit.click()
         username = WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/article/section[2]/div[1]/form[1]/div[1]/input')))
         username.send_keys(secrets.username)
         logging.info('Logging inn')
@@ -126,7 +128,7 @@ try:
             WebDriverWait(driver, 2.5).until(EC.element_to_be_clickable((By.XPATH, '/html/body/div/article/section[2]/ul/li/a'))).click()
         except: 
             pass
-        driver.get('https://skolenmin.cdu.no/komponent/multiplikasjon-6a85583e4939621a37bd6c8c?&_=hostduell-6a8467758a5d4d1392dc6936')
+        driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212')
     except:
         logging.error('Wrong password, username or something else! See images/error.png')
         raise ValueError('Wrong password, username or somethin else!')
