@@ -4,10 +4,16 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
-import time, logging
+import logging
 from secrets_config import secrets
+from pathlib import Path
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+currentFile = Path(__file__)
+imagesPath = currentFile.parent / "images/"
+
+imagesPath.mkdir(parents=True, exist_ok=True)
 
 options = Options()
 options.add_argument('--headless=new')
@@ -32,9 +38,8 @@ def get_text(element):
 def work():
     logging.info('Start working')
     while True:
-        time.sleep(1)  
         try:
-            driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div[2]/div/div[2]/div[2]/div/button[2]/span')
+            WebDriverWait(driver, 0.1).until(EC.presence_of_element_located(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div[2]/div/div[2]/div[2]/div/button[2]/span'))
             driver.save_screenshot('images/finish.png')
         except:
             pass 
@@ -42,9 +47,9 @@ def work():
             oppgave = WebDriverWait(driver, 3).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
         except:
             driver.save_screenshot('images/no_task.png')
-            logging.info('No task found')
+            logging.info("Finished")
             logging.info(f'Trying to find task...')
-            for y in range(5):
+            for tryNum in range(5):
                 try:
                     driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div[2]/div/div[2]/div[2]/div/button[2]/span')
                 except:
@@ -61,9 +66,10 @@ def work():
                     driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div/div[2]/div/div/div[2]/button').click()
                 except:
                     pass
-            if y == 4:
+            if tryNum == 4:
+                logging.info('No task found')
                 try:
-                    oppgave = WebDriverWait(driver, 3).until(EC.element_to_be_clickable((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
+                    oppgave = WebDriverWait(driver, 3).until(EC.presence_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
                 except:
                     driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212')
                     continue
@@ -83,12 +89,12 @@ def work():
         else:
             raise ValueError('No answer')
         logging.info(f'Task: {oppgave}')
-        WebDriverWait(driver, 5).until(EC.visibility_of_all_elements_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[2]/ul/li')))
+        WebDriverWait(driver, 2).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[2]/ul')))
         logging.info(f'Answer: {answer}')
         for check_id in range(1,5):
             locator = (By.XPATH, f'(/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[2]/ul/li)[{check_id}]//button')
             try:
-                check = WebDriverWait(driver, 2.5).until(EC.visibility_of_element_located(locator))
+                check = WebDriverWait(driver, 2.5).until(EC.element_to_be_clickable(locator))
             except:
                 logging.info('No alternative found?')
                 driver.save_screenshot('images/no_answer.png')
@@ -111,7 +117,7 @@ try:
         enter_box = WebDriverWait(driver, 6).until(EC.visibility_of_element_located((By.ID, 'org_selector_filter')))
         enter_box.send_keys('Eigersund municipality')
         driver.save_screenshot("images/viewport.png")
-        enter_box.send_keys(Keys.ENTER, Keys.ENTER, Keys.ENTER, Keys.ENTER)
+        enter_box.send_keys(*[Keys.ENTER for i in range(4)])
         username = WebDriverWait(driver, 5).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/article/section[2]/div[1]/form[1]/div[1]/input')))
         username.send_keys(secrets.username)
         logging.info('Logging inn')
