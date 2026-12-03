@@ -14,7 +14,7 @@ sudo apt install ./google-chrome-stable_current_amd64.deb
 
 Y
 
-cd auto_autumn_duell
+cd auto_skolenmin_duell
 
 python -m venv .venv
 
@@ -28,7 +28,7 @@ Start programm with:
 
 python main.py
 
-If you want to open this project again, you need to wait 1 minute and after that, you can start the program with just a single command in the terminal:
+If you want to open this project again, you need to wait 1 minute after opening your codespace and after that, you can start the program with just a single command in the terminal:
 
 python main.py
 
