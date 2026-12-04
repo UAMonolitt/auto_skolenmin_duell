@@ -101,7 +101,7 @@ def multiplication_work(multiplication_driver):
             if tryNum == 4:
                 logging.info('No task found')
                 try:
-                    oppgave = WebDriverWait(multiplication_driver, 0q.5).until(EC.presence_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
+                    oppgave = WebDriverWait(multiplication_driver, 0.5).until(EC.presence_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
                 except:
                     logging.info("reloading the page")
                     multiplication_driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212') #link to the multiplication task
