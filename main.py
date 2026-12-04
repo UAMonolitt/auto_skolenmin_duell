@@ -25,54 +25,85 @@ driver.execute_cdp_cmd(
 )
 def get_text(element):
     try:
-        return element.text
+        return element.get_attribute("textContent")
     except:
-        for func, argument in [(element.get_attribute, 'innerHTML'), (element.get_attribute, 'textContent')]:
+        logging.info("No text found!")
+        try:
+                return element.text
+        except:
             try:
-                return func(argument)
+                return element.get_attribute("innerHTML")
             except:
-                pass
-        else:
-            return None
+                logging.error("Error! Didn't found task's text.")
+                return None
+            
 
-def work():
+def multiplication_work(multiplication_driver):
     logging.info('Start working')
     while True:
         try:
-            WebDriverWait(driver, 0.1).until(EC.presence_of_element_located(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div[2]/div/div[2]/div[2]/div/button[2]/span'))
-            driver.save_screenshot('images/finish.png')
+            WebDriverWait(multiplication_driver, 0.1).until(EC.presence_of_element_located(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div[2]/div/div[2]/div[2]/div/button[2]/span'))
+            multiplication_driver.save_screenshot('images/finish.png')
         except:
             pass 
         try:
-            oppgave = WebDriverWait(driver, 3).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
+            oppgave = WebDriverWait(multiplication_driver, 1.5).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
         except:
-            driver.save_screenshot('images/no_task.png')
+            multiplication_driver.save_screenshot('images/no_task.png')
             logging.info("Finished")
             logging.info(f'Trying to find task...')
             for tryNum in range(5):
                 try:
-                    driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div[2]/div/div[2]/div[2]/div/button[2]/span')
+                    multiplication_driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div[2]/div/div[2]/div[2]/div/button[2]/span')
                 except:
                     pass
                 try:
-                    driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div/div/div[2]/div[2]/div/button').click()
+                    multiplication_driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[4]/div/div/div/div[2]/div[2]/div/button').click()
                 except:
                     pass
                 try:
-                    driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div/div[2]/button').click()
+                    multiplication_driver.find_element(By.XPATH, '//span[text()="Kjemp"]/..').click() #"Kjemp" button
                 except:
                     pass
                 try:
-                    driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div/div[2]/div/div/div[2]/button').click()
+                    multiplication_driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div/div[2]/div/div/div[2]/button').click()
+                    multiplication_driver.refresh()
+                    continue
                 except:
                     pass
             if tryNum == 4:
                 logging.info('No task found')
                 try:
-                    oppgave = WebDriverWait(driver, 3).until(EC.presence_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
+                    oppgave = WebDriverWait(multiplication_driver, 1.5).until(EC.presence_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[1]/div/div/h1')))
                 except:
-                    driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212')
-                    continue
+                    multiplication_driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212') #link to the multiplication task
+                    multiplication_driver.execute_script("""// 1. Обнуляем длительность всех CSS-переходов и анимаций (сработает и для будущих кликов)
+const style = document.createElement('style');
+style.innerHTML = `
+  *, *::before, *::after {
+    transition-duration: 0.001s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+  }
+`;
+document.head.appendChild(style);
+
+// 2. Ускоряем все таймеры setTimeout (часто кнопки ждут окончания анимации по таймеру)
+const origSetTimeout = window.setTimeout;
+window.setTimeout = function(fn, delay, ...args) {
+  return origSetTimeout(fn, delay ? delay / 50 : 0, ...args);
+};
+
+// 3. Перехватываем новые нативные JS-анимации, создаваемые при клике (Web Animations API)
+const origAnimate = Element.prototype.animate;
+Element.prototype.animate = function(...args) {
+  const anim = origAnimate.apply(this, args);
+  try { anim.finish(); } catch { anim.playbackRate = 1000; }
+  return anim;
+};
+""")
+            continue
         oppgave = get_text(oppgave)
         if oppgave is None or len(oppgave.split()) != 5:
             logging.info('No task found?')
@@ -89,27 +120,27 @@ def work():
         else:
             raise ValueError('No answer')
         logging.info(f'Task: {oppgave}')
-        WebDriverWait(driver, 2).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[2]/ul')))
+        try:
+            WebDriverWait(multiplication_driver, 2).until(EC.visibility_of_element_located((By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[2]/ul')))
+        except: 
+            continue
         logging.info(f'Answer: {answer}')
-        for check_id in range(1,5):
-            locator = (By.XPATH, f'(/html/body/div/div/div/div/main/div/div/div[3]/div/div[1]/div[2]/ul/li)[{check_id}]//button')
-            try:
-                check = WebDriverWait(driver, 2.5).until(EC.element_to_be_clickable(locator))
-            except:
-                logging.info('No alternative found?')
-                driver.save_screenshot('images/no_answer.png')
-                break
-            check_text = get_text(check)
-            if check_text is None:
-                break
-            logging.info(f'Variant {check_id}: {check_text}')
-            try:
-                if str(check_text) == str(answer):
-                    logging.info(f'Variant {check_id}: ({check.text}) is right')
-                    check.click()
-                    break
-            except:
-                pass
+        try:
+            button = WebDriverWait(multiplication_driver, 1.5).until(EC.element_to_be_clickable((By.XPATH, f'//button[text()="{answer}"]')))
+        except:
+            logging.info("Didn't found anwser")
+            continue
+        button_text = get_text(button)
+        if button_text is None:
+            continue
+        logging.info(f'Variant: {button_text}')
+        try:
+            if str(button_text) == str(answer):
+                logging.info(f'Variant: ({button_text}) is right')
+                button.click()
+                continue
+        except:
+            pass
 try:
     try:
         logging.info('start')
@@ -130,11 +161,37 @@ try:
         except: 
             pass
         driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212')
+        driver.execute_script("""// 1. Обнуляем длительность всех CSS-переходов и анимаций (сработает и для будущих кликов)
+const style = document.createElement('style');
+style.innerHTML = `
+  *, *::before, *::after {
+    transition-duration: 0.001s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+  }
+`;
+document.head.appendChild(style);
+
+// 2. Ускоряем все таймеры setTimeout (часто кнопки ждут окончания анимации по таймеру)
+const origSetTimeout = window.setTimeout;
+window.setTimeout = function(fn, delay, ...args) {
+  return origSetTimeout(fn, delay ? delay / 50 : 0, ...args);
+};
+
+// 3. Перехватываем новые нативные JS-анимации, создаваемые при клике (Web Animations API)
+const origAnimate = Element.prototype.animate;
+Element.prototype.animate = function(...args) {
+  const anim = origAnimate.apply(this, args);
+  try { anim.finish(); } catch { anim.playbackRate = 1000; }
+  return anim;
+};
+""")
     except:
         logging.error('Wrong password, username or something else! See images/error.png')
         raise ValueError('Wrong password, username or somethin else!')
     logging.info('Login successfull. Starting to work.')
-    work()
+    multiplication_work(driver)
 except Exception as exception:
     driver.save_screenshot('images/error.png')
     raise exception
