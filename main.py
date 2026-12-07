@@ -4,35 +4,9 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
-import logging
+import logging, time, random
 from secrets_config import secrets
 from pathlib import Path
-
-script = """// 1. Обнуляем длительность всех CSS-переходов и анимаций (сработает и для будущих кликов)
-const style = document.createElement('style');
-style.innerHTML = `
-  *, *::before, *::after {
-    transition-duration: 0.001s !important;
-    transition-delay: 0s !important;
-    animation-duration: 0.001s !important;
-    animation-delay: 0s !important;
-  }
-`;
-document.head.appendChild(style);
-
-// 2. Ускоряем все таймеры setTimeout (часто кнопки ждут окончания анимации по таймеру)
-const origSetTimeout = window.setTimeout;
-window.setTimeout = function(fn, delay, ...args) {
-  return origSetTimeout(fn, delay ? delay / 50 : 0, ...args);
-};
-
-// 3. Перехватываем новые нативные JS-анимации, создаваемые при клике (Web Animations API)
-const origAnimate = Element.prototype.animate;
-Element.prototype.animate = function(...args) {
-  const anim = origAnimate.apply(this, args);
-  try { anim.finish(); } catch { anim.playbackRate = 1000; }
-  return anim;
-};"""
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
@@ -94,7 +68,6 @@ def multiplication_work(multiplication_driver):
                 try:
                     multiplication_driver.find_element(By.XPATH, '/html/body/div/div/div/div/main/div/div/div[3]/div/div/div[2]/div/div/div[2]/button').click()
                     multiplication_driver.refresh()
-                    driver.execute_script(script)
                     continue
                 except:
                     pass
@@ -105,7 +78,6 @@ def multiplication_work(multiplication_driver):
                 except:
                     logging.info("reloading the page")
                     multiplication_driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212') #link to the multiplication task
-                    multiplication_driver.execute_script(script)
             continue
         oppgave = get_text(oppgave)
         if oppgave is None or len(oppgave.split()) != 5:
@@ -140,6 +112,7 @@ def multiplication_work(multiplication_driver):
         try:
             if str(button_text) == str(answer):
                 logging.info(f'Variant: ({button_text}) is right')
+                time.sleep(random.randrange(1500, 3500)/1000)
                 button.click()
                 continue
         except:
@@ -164,7 +137,6 @@ try:
         except: 
             pass
         driver.get('https://skolenmin.cdu.no/komponent/vulkanen-multiplikasjon-6909ff5153a6b3831f440854?_=juleduell-6acce283ffd4932a7ed17212')
-        driver.execute_script(script)
     except:
         logging.error('Wrong password, username or something else! See images/error.png')
         raise ValueError('Wrong password, username or somethin else!')
