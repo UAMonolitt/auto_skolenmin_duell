@@ -1,3 +1,26 @@
+const style = document.createElement('style');
+style.innerHTML = `
+  *, *::before, *::after {
+    transition-duration: 0.001s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+  }
+`;
+document.head.appendChild(style);
+
+const origSetTimeout = window.setTimeout;
+window.setTimeout = function(fn, delay, ...args) {
+  return origSetTimeout(fn, delay ? delay / 20 : 0, ...args);
+};
+
+const origAnimate = Element.prototype.animate;
+Element.prototype.animate = function(...args) {
+  const anim = origAnimate.apply(this, args);
+  try { anim.finish(); } catch { anim.playbackRate = 1000; }
+  return anim;
+};
+
 (() => {
 
   clearInterval(window.skogenLoop);
@@ -230,7 +253,13 @@
         const special = cards.findIndex(c => /superslag/i.test(c?.innerText ?? ""));
 
         gifts[special >= 0 ? special : 0].click();
+        document.getElementsByClassName("backButton--IL7AO menu-button menu-button-size-sm")[0].click()
+        const skogen = [...document.querySelectorAll("a")]
 
+        .find(a => /Skogen\s*Addisjon/i.test(a.innerText));
+
+      if (skogen) skogen.click();
+          
         return;
 
       }
@@ -251,7 +280,7 @@
   }
 
 
-  window.skogenLoop = setInterval(step, 1000);
+  window.skogenLoop = setInterval(step, 1000); //Change 1000 to something lower if you want macro to click faster. It is time in milliseconds.
 
   stop.onclick = () => {
 
