@@ -1,3 +1,6 @@
-__pycache__
-.venv/
-images/
+node_modules/
+chrome-profile/
+.env
+error.png
+package-lock.json
+package.json

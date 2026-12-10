@@ -1,0 +1,18 @@
+{
+  "name": "Skolen Bot Environment",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y xvfb x11vnc novnc websockify && npm install playwright dotenv && npx playwright install --with-deps chromium && chmod +x start.sh",
+  "forwardPorts": [
+    6080
+  ],
+  "portsAttributes": {
+    "6080": {
+      "label": "noVNC Browser View",
+      "onAutoForward": "notify"
+    }
+  }
+}
