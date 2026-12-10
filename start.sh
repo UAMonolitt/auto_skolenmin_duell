@@ -20,7 +20,7 @@ pkill -f websockify 2>/dev/null
 sleep 1
 
 # 4. Запуск виртуального дисплея и веб-доступа (порт 6080)
-Xvfb :99 -screen 0 1366x768x24 >/dev/null 2>&1 &
+Xvfb :99 -screen 0 1440x960x24 >/dev/null 2>&1 &
 sleep 1
 x11vnc -display :99 -nopw -forever -shared >/dev/null 2>&1 &
 websockify --web=/usr/share/novnc/ 6080 localhost:5900 >/dev/null 2>&1 &
